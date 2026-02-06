@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>YouTube Search App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background-color: #ff0000;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .search-box {
+            margin: 20px;
+            text-align: center;
+        }
+
+        input {
+            width: 60%;
+            padding: 10px;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 10px 15px;
+            font-size: 16px;
+            background-color: #ff0000;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #cc0000;
+        }
+
+        .videos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .video-card {
+            background-color: white;
+            padding: 10px;
+            border-radius: 5px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.2);
+        }
+
+        .video-card img {
+            width: 100%;
+            border-radius: 5px;
+        }
+
+        .video-card h4 {
+            margin: 10px 0 5px;
+            font-size: 16px;
+        }
+
+        .video-card p {
+            font-size: 14px;
+            color: gray;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h2>YouTube Search Application</h2>
+</header>
+
+<div class="search-box">
+    <input type="text" id="searchInput" placeholder="Search YouTube videos">
+    <button onclick="searchVideos()">Search</button>
+</div>
+
+<div class="videos" id="videoResults"></div>
+
+<script>
+    const API_KEY = "AIzaSyA5GETrqN3PkF7HY9N7ZZ2Q0C_GyxRZWlU";
+
+    function searchVideos() {
+        const query = document.getElementById("searchInput").value;
+        const resultsDiv = document.getElementById("videoResults");
+
+        resultsDiv.innerHTML = "Loading...";
+
+        fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&q=${query}&maxResults=9&type=video&key=${API_KEY}`)
+            .then(response => response.json())
+            .then(data => {
+                resultsDiv.innerHTML = "";
+
+                data.items.forEach(item => {
+                    const videoId = item.id.videoId;
+                    const title = item.snippet.title;
+                    const channel = item.snippet.channelTitle;
+                    const thumbnail = item.snippet.thumbnails.medium.url;
+
+                    const videoCard = `
+                        <div class="video-card">
+                            <a href="https://www.youtube.com/watch?v=${videoId}" target="_blank">
+                                <img src="${thumbnail}">
+                            </a>
+                            <h4>${title}</h4>
+                            <p>${channel}</p>
+                        </div>
+                    `;
+
+                    resultsDiv.innerHTML += videoCard;
+                });
+            })
+            .catch(error => {
+                resultsDiv.innerHTML = "Error fetching videos";
+            });
+    }
+</script>
+
+</body>
+</html>
